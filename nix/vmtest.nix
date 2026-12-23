@@ -56,6 +56,9 @@ in
 pkgs.testers.runNixOSTest {
   name = "tpm2-autoenroll-socket-core";
 
+  requiredFeatures.kvm = false;
+  qemu.forceAccel = false;
+
   nodes.machine =
     {
       config,

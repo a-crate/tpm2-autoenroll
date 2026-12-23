@@ -76,9 +76,7 @@
               tpm2-autoenrolld = self.packages.${system}.tpm2-autoenrolld;
             };
           }
-        # The VM test needs swtpm and a qemu the test framework knows how to
-        # drive; keep it to the one platform that is actually exercised.
-        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+        // {
           socket-core = pkgs.callPackage ./nix/vmtest.nix {
             tpm2-autoenrolld = self.packages.${system}.tpm2-autoenrolld;
           };

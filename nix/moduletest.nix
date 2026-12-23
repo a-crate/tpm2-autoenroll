@@ -74,6 +74,9 @@ in
 pkgs.testers.runNixOSTest {
   name = "tpm2-autoenroll-module";
 
+  requiredFeatures.kvm = false;
+  qemu.forceAccel = false;
+
   nodes.machine =
     { lib, pkgs, ... }:
     {
