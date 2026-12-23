@@ -1,0 +1,42 @@
+version: 1
+environment:
+  packages: [nix, git, ca-certificates]
+  vars:
+    TMPDIR: /var/tmp
+checks:
+  vm:
+    description: Run the NixOS VM suite under software emulation on ARM.
+    advisory: true
+    when:
+      requested: true
+    resources: medium-arm64
+    timeout: 90m
+    user: nonroot
+    steps:
+      - name: Nix runtime
+        cmd: nix --version
+      - name: flake checks
+        script: |
+          export HOME="$(mktemp -d)"
+          export NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+          export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+          source="$(mktemp -d)"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=safe.directory
+          export GIT_CONFIG_VALUE_0='*'
+          mkdir -p "$source"
+          git archive --format=tar HEAD | tar -x -C "$source"
+          cd "$source"
+          nix --extra-experimental-features 'nix-command flakes' \
+            --option sandbox true \
+            --option build-users-group '' \
+            --option filter-syscalls true \
+            --extra-sandbox-paths /usr/bin \
+            build ".#checks.aarch64-linux.tpm2-autoenrolld" \
+                  ".#checks.aarch64-linux.config-check" \
+                  ".#checks.aarch64-linux.socket-core" \
+                  ".#checks.aarch64-linux.module" \
+            --no-link \
+            --print-build-logs
+    network:
+      egress: [cache.nixos.org, github.com, api.github.com, codeload.github.com, index.crates.io, static.crates.io]

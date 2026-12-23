@@ -1,0 +1,15 @@
+version: 1
+environment:
+  packages: [rust-1.100, build-base]
+checks:
+  rust:
+    steps:
+      - name: formatting
+        cmd: cargo fmt --check
+      - name: clippy
+        cmd: [cargo, clippy, --locked, --, -D, warnings]
+      - name: unit tests
+        cmd: cargo test --locked
+    timeout: 15m
+    network:
+      egress: [index.crates.io, static.crates.io]
